@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { stripVTControlCharacters } from 'node:util';
+import { stripAnsi as stripAnsiEscapes } from '../utils/strip-ansi.ts';
 export interface PlaywrightArtifact {
   name: string;
   path: string;
@@ -103,7 +103,7 @@ export function processPlaywrightSuite(
   logs: string[],
   artifacts: PlaywrightArtifact[],
 ): { success: boolean; executionError?: string } {
-  const stripAnsi = stripVTControlCharacters;
+  const stripAnsi = stripAnsiEscapes;
   let success = true;
   let executionError: string | undefined;
 
