@@ -7,7 +7,7 @@ const C1_CSI = 0x9b;
 /** Index just past a CSI sequence whose parameters start at `i`. */
 function skipCsi(s: string, i: number): number {
   while (i < s.length) {
-    const c = s.charCodeAt(i);
+    const c = s.codePointAt(i) ?? 0;
     i++;
     if (c >= 0x40 && c <= 0x7e) break; // final byte
   }
@@ -17,7 +17,7 @@ function skipCsi(s: string, i: number): number {
 /** Index just past a string sequence (OSC/DCS/...) ended by BEL or ESC \. */
 function skipStringSequence(s: string, i: number): number {
   while (i < s.length) {
-    const c = s.charCodeAt(i);
+    const c = s.codePointAt(i);
     if (c === BEL) return i + 1;
     if (c === ESC && s[i + 1] === '\\') return i + 2;
     i++;
@@ -36,7 +36,7 @@ export function stripAnsi(input: string): string {
   let out = '';
   let i = 0;
   while (i < input.length) {
-    const c = input.charCodeAt(i);
+    const c = input.codePointAt(i);
     if (c === C1_CSI) {
       i = skipCsi(input, i + 1);
     } else if (c === ESC) {
