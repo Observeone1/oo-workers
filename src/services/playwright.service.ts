@@ -1,5 +1,6 @@
 import { exec } from 'node:child_process';
-import { promisify, stripVTControlCharacters } from 'node:util';
+import { promisify } from 'node:util';
+import { stripAnsi } from '../utils/strip-ansi.ts';
 import { parsePlaywrightJsonOutput, processPlaywrightSuite } from './playwright-result-parser.ts';
 
 const execAsync = promisify(exec);
@@ -42,11 +43,9 @@ interface TestConfig {
  * Strip ANSI escapes from stderr and trim it to the first N non-empty
  * lines so the resulting message is short enough to land in an execution
  * row's error_message column without dragging in the whole npm spinner.
- * ANSI stripping uses node:util's stripVTControlCharacters (covers the
- * full CSI/OSC/SGR range Playwright emits, not just the common cases).
  */
 export function extractStderrSummary(stderr: string, maxLines = 20): string {
-  return stripVTControlCharacters(stderr)
+  return stripAnsi(stderr)
     .split('\n')
     .map((l) => l.trimEnd())
     .filter((l) => l.length > 0)
